@@ -1,0 +1,8 @@
+{
+  "name": "Remix DREAM?",
+  "description": "ASCII 風格點擊式密室逃脫遊戲「DREAM?」",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
