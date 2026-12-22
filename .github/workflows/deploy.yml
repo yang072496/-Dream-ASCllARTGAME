@@ -1,0 +1,41 @@
+name: 發布遊戲到 GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 安裝套件
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+      - name: 打包遊戲
+        run: npx vite build --base=./
+      - name: 修正圖片路徑
+        run: |
+          sed -i -E "s#(['\"\`])/assets/aistudio/#\1./assets/aistudio/#g" dist/assets/*.js
+          rm -f dist/assets/aistudio/*.ts dist/assets/aistudio/*.tsx
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: 發布
+        id: deployment
+        uses: actions/deploy-pages@v4
